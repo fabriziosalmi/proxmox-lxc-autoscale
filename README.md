@@ -120,7 +120,7 @@ On a single-socket host with one L3 domain, `l3:0` and `numa:0` resolve to every
 LXC AutoScale is configured via a YAML file at `/etc/lxc_autoscale/lxc_autoscale.yaml`. For detailed configuration options, see the **[documentation](https://github.com/fabriziosalmi/proxmox-lxc-autoscale/blob/main/docs/guide/configuration.md)**.
 
 > [!TIP]
-> If you need LXC AutoScale configuration for all your LXC containers, you can automatically generate it by running this command:
+> To generate a configuration for the containers that are running now, run this command on the Proxmox host and answer its questions:
 > ```bash
 > curl -sSL https://raw.githubusercontent.com/fabriziosalmi/proxmox-lxc-autoscale/main/lxc_autoscale/lxc_autoscale_autoconf.sh | bash
 > ```
@@ -137,7 +137,7 @@ LXC AutoScale is configured via a YAML file at `/etc/lxc_autoscale/lxc_autoscale
 
 ### Can I use this on Proxmox 7.x?
 
-LXC AutoScale is tested on Proxmox VE 8.3.3. It may work on older versions, but compatibility is not guaranteed.
+No. Proxmox VE 7 ships Python 3.9, on which the daemon does not start. LXC AutoScale is tested on Proxmox VE 8.3.3 and 9.1.7.
 
 ### Will this work with my existing containers?
 
@@ -149,9 +149,7 @@ No, LXC AutoScale is designed for LXC containers only. For VM autoscaling, see [
 
 ### Can I run this remotely?
 
-Yes. Two options:
-
-Set `use_remote_proxmox: true` and provide SSH credentials. Every command runs through `pct` on the far end. There is no REST path, see below.
+Yes. Set `use_remote_proxmox: true` and provide SSH credentials. Every command runs through `pct` on the far end. There is no REST path, see below.
 
 ### Can I use the Proxmox REST API instead of SSH?
 

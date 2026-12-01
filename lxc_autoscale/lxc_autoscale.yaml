@@ -77,7 +77,6 @@ TIER_other:
 # Choose between CLI (default, uses pct commands) or REST API.
 #
 #   backend: cli             # Default — local or SSH-based pct commands
-#   # backend: api           # Use Proxmox REST API (requires proxmoxer)
 #
 # --- Remote SSH execution ---
 # Set use_remote_proxmox: true to run pct commands on a remote host via SSH.
@@ -94,16 +93,6 @@ TIER_other:
 # Used for off-peak scheduling. Defaults to UTC.
 #
 #   timezone: Europe/Rome
-#
-# --- Proxmox REST API backend (v2.0) ---
-# Enable with backend: api. Requires: pip install proxmoxer
-#
-#   proxmox_api:
-#     host: 192.168.1.1
-#     user: root@pam
-#     token_name: autoscale
-#     token_value: ${PROXMOX_API_TOKEN}   # Use env var for security
-#     verify_ssl: true
 #
 # --- Boost/Revert scaling mode (v2.0) ---
 # Temporary boost with automatic revert. When a container is saturated

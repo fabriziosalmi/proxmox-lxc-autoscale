@@ -91,30 +91,6 @@ systemctl restart lxc_autoscale.service
 
 5. **SSH policy:** if `ssh_host_key_policy` is set to `reject` (the default), connections to hosts not in `known_hosts` will be refused. This is the correct behavior. Do not set it to `auto` in production.
 
-## REST API backend issues
-
-1. **proxmoxer not installed:**
-   ```
-   RuntimeError: proxmoxer is required for the REST API backend.
-   ```
-   Fix: `pip install proxmoxer`
-
-2. **Missing API host:**
-   ```
-   ValueError: proxmox_api.host is required when backend=api
-   ```
-   Fix: add `proxmox_api.host` to the configuration.
-
-3. **Authentication failure:** verify `token_name` and `token_value` match the API token created in the Proxmox UI. Ensure the token has the required permissions (`VM.Audit`, `VM.Config.CPU`, `VM.Config.Memory`).
-
-4. **SSL verification failure:** if the Proxmox host uses a self-signed certificate, set `proxmox_api.verify_ssl: false`. For production, use a valid certificate.
-
-5. **No nodes found:**
-   ```
-   RuntimeError: No Proxmox nodes found via API
-   ```
-   The API token may lack permissions to list nodes, or the Proxmox host is unreachable.
-
 ## Notification issues
 
 1. **Notifications not arriving:** check the log for errors like "Gotify notification failed" or "Failed to send email".

@@ -48,7 +48,7 @@ All defaults can be overridden in the `DEFAULT` section of the configuration fil
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
-| `backend` | `cli` | `cli` for pct commands (local or SSH), `api` for Proxmox REST API. |
+| `backend` | `cli` | The only accepted value: pct commands, local or over SSH. |
 
 ## SSH (remote CLI backend)
 
@@ -61,16 +61,6 @@ All defaults can be overridden in the `DEFAULT` section of the configuration fil
 | `ssh_key_path` | | Path to SSH private key. |
 | `ssh_port` | `22` | SSH port. |
 | `ssh_host_key_policy` | `reject` | `reject` (verify host keys), `system` (warn on unknown), `auto` (deprecated). |
-
-## Proxmox REST API backend
-
-| Parameter | Default | Description |
-|-----------|---------|-------------|
-| `proxmox_api.host` | | Proxmox host IP or hostname. |
-| `proxmox_api.user` | | Proxmox user (e.g., `root@pam` or `autoscale@pve`). |
-| `proxmox_api.token_name` | | API token name. |
-| `proxmox_api.token_value` | | API token secret. Use env var `${PROXMOX_API_TOKEN}`. |
-| `proxmox_api.verify_ssl` | `true` | Verify SSL certificates when connecting to the API. |
 
 ## File paths
 

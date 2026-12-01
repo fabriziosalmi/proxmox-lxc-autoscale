@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- **Proxmox VE 7.x or 8.x** (tested with 8.3.3)
+- **Proxmox VE 8.x or 9.x** (tested on 8.3.3 and 9.1.7)
 - **Python 3.10+** (the daemon does not start on 3.9)
 - **Root access** to the Proxmox host
 - **LXC containers** already created and configured
@@ -57,16 +57,11 @@ Benefits:
 
 If cgroup accounting is unavailable, the daemon falls back to `/proc/stat` for CPU (requires LXCFS) and `/proc/meminfo` via `pct exec` for memory.
 
-## Backends
+## How it talks to Proxmox
 
-LXC AutoScale supports two backends for communicating with Proxmox:
+LXC AutoScale runs `pct`, locally or on a remote host over SSH (`backend: cli`, the default). It needs root locally, or SSH credentials for the remote host.
 
-| Backend | Config value | How it works | Requirements |
-|---------|-------------|--------------|-------------|
-| CLI (default) | `backend: cli` | Executes `pct` commands locally or via SSH | Root access (local) or SSH credentials (remote) |
-| REST API | `backend: api` | Calls the Proxmox REST API via HTTP | `pip install proxmoxer`, API token |
-
-The CLI backend is the only one. A REST implementation was present in the tree but never connected to the daemon, and has been removed; `backend: api` is refused at startup. Tracked as [#56](https://github.com/fabriziosalmi/proxmox-lxc-autoscale/issues/56).
+A REST implementation was present in the tree but never connected to the daemon, and has been removed; `backend: api` is refused at startup. Tracked as [#56](https://github.com/fabriziosalmi/proxmox-lxc-autoscale/issues/56).
 
 See [Configuration](/guide/configuration) for backend setup details.
 
