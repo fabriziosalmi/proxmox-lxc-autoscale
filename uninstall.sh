@@ -4,11 +4,11 @@ set -euo pipefail  # Enable strict error handling
 
 # Define the timestamp for backup and log filenames
 readonly TIMESTAMP=$(date +"%Y%m%d%H%M%S")
-readonly SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly LOGFILE="/var/log/lxc_uninstall_${TIMESTAMP}.log"
 
 # Define directories and files
-readonly BACKUP_DIR="/etc/lxc_autoscale/backups"
+# Outside the directories this script removes.
+readonly BACKUP_DIR="/var/backups/lxc_autoscale"
 readonly CONFIG_FILE="/etc/lxc_autoscale/lxc_autoscale.yaml"
 readonly INSTALL_DIRS=(
     "/usr/local/bin/lxc_autoscale"
@@ -75,7 +75,7 @@ backup_config() {
     if [ ! -f "$CONFIG_FILE" ]; then
         log "WARN" "Configuration file not found at $CONFIG_FILE"
         return 0
-    }
+    fi
 
     mkdir -p "$BACKUP_DIR" || {
         log "ERROR" "Failed to create backup directory at $BACKUP_DIR"
@@ -94,23 +94,22 @@ backup_config() {
 
 # Stop services and processes
 stop_services() {
-    # Kill processes
-    if pgrep -f lxc_autoscale >/dev/null; then
-        pkill -9 -f lxc_autoscale && \
+    # Stop and disable the service first: systemd would restart a killed daemon.
+    # A service that is stopped but enabled has to be disabled too.
+    if systemctl disable --now lxc_autoscale.service >/dev/null 2>&1; then
+        log "INFO" "${CHECKMARK} Stopped and disabled service"
+    else
+        log "INFO" "Service not found or already disabled"
+    fi
+
+    # Kill what is left of the daemon. Match its script path: "lxc_autoscale"
+    # alone also matches an editor open on the configuration file.
+    if pgrep -f "/usr/local/bin/lxc_autoscale/lxc_autoscale.py" >/dev/null; then
+        pkill -9 -f "/usr/local/bin/lxc_autoscale/lxc_autoscale.py" && \
             log "INFO" "${CHECKMARK} Killed LXC AutoScale processes" || \
             log "ERROR" "${CROSSMARK} Failed to kill processes"
     else
         log "INFO" "No running LXC AutoScale processes found"
-    fi
-
-    # Stop and disable service
-    if systemctl is-active lxc_autoscale.service >/dev/null 2>&1; then
-        systemctl stop lxc_autoscale.service && \
-        systemctl disable lxc_autoscale.service && \
-        log "INFO" "${CHECKMARK} Stopped and disabled service" || \
-        log "ERROR" "${CROSSMARK} Failed to stop/disable service"
-    else
-        log "INFO" "Service not active or not found"
     fi
 }
 

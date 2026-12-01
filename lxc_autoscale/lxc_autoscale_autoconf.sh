@@ -2,6 +2,13 @@
 
 set -e  # Exit immediately if a command exits with a non-zero status.
 
+# Run as `curl ... | bash` the script itself is on standard input, so questions
+# are asked on the terminal.
+if ! { : < /dev/tty; } 2>/dev/null; then
+  echo "❌ This script asks questions and needs a terminal." >&2
+  exit 1
+fi
+
 # Function to get total CPU cores using /proc/cpuinfo
 get_total_cores() {
   grep -c '^processor' /proc/cpuinfo
@@ -36,7 +43,7 @@ get_container_memory() {
 ask_for_confirmation() {
   local prompt="$1"
   local default_value="$2"
-  read -p "💬 $prompt [$default_value]: " input
+  read -r -p "💬 $prompt [$default_value]: " input < /dev/tty
   echo "${input:-$default_value}"
 }
 
@@ -46,7 +53,7 @@ ask_for_ignored_containers() {
   local ignored=()
 
   echo "💻 Detected running LXC containers: ${containers[*]}" >&2
-  read -p "Enter the IDs of the containers you want to ignore, separated by spaces or commas (e.g., 100,101,102) or press Enter to skip: " ignored_ids
+  read -p "Enter the IDs of the containers you want to ignore, separated by spaces or commas (e.g., 100,101,102) or press Enter to skip: " ignored_ids < /dev/tty
 
   if [ -n "$ignored_ids" ]; then
     IFS=', ' read -ra ignored_array <<< "$ignored_ids"
@@ -65,7 +72,9 @@ ask_for_ignored_containers() {
     echo "🚫 Ignored containers: ${ignored[*]}" >&2
   fi
 
-  printf '%s\n' "${ignored[@]}"
+  if [ ${#ignored[@]} -gt 0 ]; then
+    printf '%s\n' "${ignored[@]}"
+  fi
 }
 
 
@@ -149,6 +158,13 @@ off_peak_end=$(ask_for_confirmation "Off-peak end hour" "6")
 energy_mode=$(ask_for_confirmation "Enable energy-saving mode (True/False)" "False")
 behaviour=$(ask_for_confirmation "Behaviour (normal/conservative/aggressive)" "normal")
 
+# An empty list has to be written as one: "- " is a null entry
+if [ ${#ignored_containers[@]} -eq 0 ]; then
+  ignore_lxc_yaml=" []"
+else
+  ignore_lxc_yaml=$(printf '\n    - %s' "${ignored_containers[@]}")
+fi
+
 # Prepare YAML content
 yaml_content="DEFAULT:
   poll_interval: $poll_interval
@@ -168,8 +184,7 @@ yaml_content="DEFAULT:
   off_peak_end: $off_peak_end
   energy_mode: $energy_mode
   behaviour: $behaviour
-  ignore_lxc: 
-$(printf '    - %s\n' "${ignored_containers[@]}")
+  ignore_lxc:$ignore_lxc_yaml
 "
 
 # Generate TIER_ sections for each processed LXC container
@@ -212,14 +227,19 @@ echo "📝 Configuration has been generated:"
 echo "$yaml_content"
 
 # Ask the user where to save the configuration
-read -p "💾 Do you want to save this configuration to /etc/lxc_autoscale/lxc_autoscale.yaml? (yes/no): " confirm_save
+read -p "💾 Do you want to save this configuration to /etc/lxc_autoscale/lxc_autoscale.yaml? (yes/no): " confirm_save < /dev/tty
 
 if [ "$confirm_save" == "yes" ]; then
   # Save to /etc/lxc_autoscale/lxc_autoscale.yaml and restart the service
+  if [ -e /etc/lxc_autoscale/lxc_autoscale.yaml ]; then
+    backup="/etc/lxc_autoscale/lxc_autoscale.yaml_backup_$(date +"%Y%m%d%H%M%S")"
+    cp /etc/lxc_autoscale/lxc_autoscale.yaml "$backup"
+    echo "💾 Previous configuration saved to $backup."
+  fi
   echo "$yaml_content" | tee /etc/lxc_autoscale/lxc_autoscale.yaml > /dev/null
   echo "✅ Configuration saved to /etc/lxc_autoscale/lxc_autoscale.yaml."
   echo "🔄 Restarting lxc_autoscale.service..."
-  sudo systemctl restart lxc_autoscale.service
+  systemctl restart lxc_autoscale.service
   echo "✅ lxc_autoscale.service restarted."
 else
   # Save to a timestamped file in the current directory
