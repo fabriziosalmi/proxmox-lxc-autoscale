@@ -131,7 +131,7 @@ Boost state is persisted to disk and survives daemon restarts. If an administrat
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
-| `backend` | `cli` | `cli` (pct commands, local or SSH) or `api` (Proxmox REST API via proxmoxer). |
+| `backend` | `cli` | The only accepted value: `pct` commands, local or over SSH. |
 | `timezone` | `UTC` | IANA timezone for off-peak scheduling (e.g., `Europe/Rome`, `America/New_York`). |
 
 ### Remote SSH execution
@@ -146,35 +146,9 @@ Boost state is persisted to disk and survives daemon restarts. If an administrat
 | `ssh_port` | SSH port (default: `22`). |
 | `ssh_host_key_policy` | `reject` (default, safe), `system` (warn on unknown), `auto` (deprecated, insecure). |
 
-### Proxmox REST API backend (v2.0)
+### Proxmox REST API backend
 
-> [!WARNING]
-> The REST backend has been **removed**. It was never connected to the running daemon, so setting `backend: api` changed nothing while appearing to work. It is now refused at startup with an explanatory message rather than silently ignored. A real API backend is tracked as [#56](https://github.com/fabriziosalmi/proxmox-lxc-autoscale/issues/56).
-
-`backend` accepts only `cli`. The section below describes what an API backend would configure once #56 lands.
-
-```yaml
-DEFAULT:
-  backend: api
-  proxmox_api:
-    host: 192.168.1.1
-    user: root@pam
-    token_name: autoscale
-    token_value: ${PROXMOX_API_TOKEN}
-    verify_ssl: true
-```
-
-| Parameter | Description |
-|-----------|-------------|
-| `proxmox_api.host` | IP or hostname of the Proxmox host. |
-| `proxmox_api.user` | Proxmox user (e.g., `root@pam`). |
-| `proxmox_api.token_name` | API token name (created in Proxmox UI > Datacenter > API Tokens). |
-| `proxmox_api.token_value` | API token secret value. |
-| `proxmox_api.verify_ssl` | `true` (default) to verify SSL certificates, `false` to skip. |
-
-::: tip
-Create a dedicated API token with minimal permissions (VM.Audit + VM.Config.CPU + VM.Config.Memory) rather than using root credentials.
-:::
+There is none. A REST implementation was never connected to the running daemon and has been removed; `backend: api` is refused at startup with a message that says why. A real API backend is tracked as [#56](https://github.com/fabriziosalmi/proxmox-lxc-autoscale/issues/56).
 
 ### Environment variable expansion (v2.0)
 
@@ -183,8 +157,6 @@ All string values in the YAML config support `${ENV_VAR}` and `${ENV_VAR:-defaul
 ```yaml
 DEFAULT:
   ssh_password: ${SSH_PASSWORD}
-  proxmox_api:
-    token_value: ${PROXMOX_TOKEN:-not-set}
 ```
 
 Additionally, these environment variables override specific config keys directly:

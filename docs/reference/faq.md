@@ -10,7 +10,7 @@ Proxmox users who want automatic CPU and memory scaling for LXC containers witho
 
 ## What are the prerequisites?
 
-- Proxmox VE 7.x or 8.x
+- Proxmox VE 8.x or 9.x
 - Python 3.10+
 - Root access to the Proxmox host
 - LXC containers already created
@@ -27,10 +27,7 @@ No. CPU and memory measurement uses host-side cgroup accounting, which works wit
 
 ## Can I run this remotely?
 
-Yes. Two options:
-
-- **SSH backend**: set `use_remote_proxmox: true` and provide SSH credentials. Host key verification is enforced by default.
-- **REST API backend**: not connected yet, see below.
+Yes, over SSH: set `use_remote_proxmox: true` and provide SSH credentials. Host key verification is enforced by default.
 
 ## Can I use the Proxmox REST API instead of SSH?
 

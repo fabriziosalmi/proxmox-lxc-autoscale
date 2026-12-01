@@ -53,8 +53,6 @@ Configuration values can reference environment variables using `${VAR}` or `${VA
 ```yaml
 DEFAULT:
   ssh_password: ${SSH_PASSWORD}
-  proxmox_api:
-    token_value: ${PROXMOX_TOKEN:-not-configured}
 ```
 
 If the variable is not set and no default is provided, the literal `${VAR}` string is preserved unchanged.
@@ -85,46 +83,7 @@ chmod 600 /etc/lxc_autoscale/lxc_autoscale.yaml
 
 ## Docker non-root execution
 
-> [!WARNING]
-> The REST backend has been **removed**. It was never connected to the running daemon, so setting `backend: api` changed nothing while appearing to work. It is now refused at startup with an explanatory message rather than silently ignored. A real API backend is tracked as [#56](https://github.com/fabriziosalmi/proxmox-lxc-autoscale/issues/56).
-
-The intent below is that with a REST backend, and therefore no local `pct` commands, the Docker container could run as a non-root user. There is no such backend today: `pct` is what runs, and it needs root. Configuring the container as non-root produces a daemon that cannot act at all.
-
-Set the `LXC_RUN_AS_ROOT` environment variable to `false`:
-
-```bash
-docker run -d \
-  -e LXC_RUN_AS_ROOT=false \
-  -v /path/to/config.yaml:/app/lxc_autoscale.yaml \
-  lxc-autoscale
-```
-
-This requires `backend: api` in the configuration. The CLI backend needs root for `pct` commands and will not work in non-root mode.
-
-## Proxmox API token permissions
-
-When the REST API backend is connected, create a dedicated API token with minimal permissions rather than using root credentials.
-
-In the Proxmox web UI:
-
-1. Go to **Datacenter > Permissions > API Tokens**
-2. Create a token for a user with only the permissions needed:
-   - `VM.Audit` (read container status and config)
-   - `VM.Config.CPU` (modify CPU settings)
-   - `VM.Config.Memory` (modify memory settings)
-
-Store the token value in an environment variable and reference it in the YAML:
-
-```yaml
-DEFAULT:
-  backend: api
-  proxmox_api:
-    host: 192.168.1.1
-    user: autoscale@pve
-    token_name: scaling
-    token_value: ${PROXMOX_API_TOKEN}
-    verify_ssl: true
-```
+Not available. The daemon runs `pct`, which needs root, and there is no REST backend that could replace it ([#56](https://github.com/fabriziosalmi/proxmox-lxc-autoscale/issues/56)).
 
 ## Configuration validation
 
@@ -136,5 +95,5 @@ Validated constraints include:
 - `memory_lower_threshold` must be less than `memory_upper_threshold`
 - `min_cores` must be less than or equal to `max_cores`
 - `behaviour` must be one of `normal`, `conservative`, `aggressive`
-- `backend` must be one of `cli`, `api`
+- `backend` must be `cli`
 - `ssh_host_key_policy` must be one of `reject`, `system`, `auto`
