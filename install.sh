@@ -198,7 +198,7 @@ install_lxc_autoscale() {
     install_dependencies
 
     # Create necessary directories
-    mkdir -p /etc/lxc_autoscale
+    mkdir -p /etc/lxc_autoscale "$INSTALL_DIR"
 
     # Download and install the configuration file
     download "${RAW_BASE}/lxc_autoscale.yaml" /etc/lxc_autoscale/lxc_autoscale.yaml

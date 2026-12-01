@@ -6,6 +6,8 @@
 curl -sSL https://raw.githubusercontent.com/fabriziosalmi/proxmox-lxc-autoscale/main/uninstall.sh | bash
 ```
 
+It stops the service, copies the configuration to `/var/backups/lxc_autoscale/` and removes the installation, the state directory and the logs.
+
 ## Manual
 
 ```bash
