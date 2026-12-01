@@ -1,7 +1,11 @@
 """The documentation does not offer what the code refuses."""
 
 import re
+import shutil
+import subprocess
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = [ROOT / "README.md", *sorted((ROOT / "docs" / "guide").glob("*.md")),
@@ -23,3 +27,11 @@ def test_proxmox_versions_agree():
     stated = {p.name: m.group(1) for p in PAGES
               if (m := re.search(r"Proxmox VE (\d\.x or \d\.x)", p.read_text()))}
     assert stated and set(stated.values()) == {want}, stated
+
+
+def test_no_env_file_is_tracked():
+    """.gitignore does not cover a file that is already tracked; .env.example is the template."""
+    if not (ROOT / ".git").exists() or not shutil.which("git"):
+        pytest.skip("not a git checkout")
+    out = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    assert [p for p in out.split() if p.rsplit("/", 1)[-1] == ".env"] == []
