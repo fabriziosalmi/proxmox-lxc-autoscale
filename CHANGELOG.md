@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.0.6] - 2026-12-01
+
+### Fixed
+- **The installer failed on a clean host** ([#109](https://github.com/fabriziosalmi/proxmox-lxc-autoscale/pull/109)): the only `mkdir` of `/usr/local/bin/lxc_autoscale` was the one of its `backends/` subdirectory, removed with the REST backend in 2.0.4 ([#98](https://github.com/fabriziosalmi/proxmox-lxc-autoscale/pull/98)). The first download failed and nothing was installed. Hosts that already had the directory were not affected.
+- **The uninstaller did not run** ([#109](https://github.com/fabriziosalmi/proxmox-lxc-autoscale/pull/109)): a syntax error, present in every tagged release. Once fixed, it would also have deleted the backup of the configuration it had just made, and killed any process whose command line contained `lxc_autoscale`. The configuration is now kept in `/var/backups/lxc_autoscale/`, and the service is stopped before any process is killed.
+- **`lxc_autoscale_autoconf.sh` did not work as `curl | bash`** ([#109](https://github.com/fabriziosalmi/proxmox-lxc-autoscale/pull/109)): it read its own source as the answers to its questions. It asks on the terminal, and stops without one before writing anything. It also wrote a null entry when no container was ignored, called `sudo`, which Proxmox VE does not ship, and overwrote the configuration without a copy.
+- **The documentation still offered the REST backend** ([#110](https://github.com/fabriziosalmi/proxmox-lxc-autoscale/pull/110)), which has been refused at startup since 2.0.5, and listed Proxmox VE 7.x, whose Python the daemon does not start on.
+
+### Tests
+- `install.sh`, `uninstall.sh` and `lxc_autoscale_autoconf.sh` are run, with bash and as `curl | bash` runs them, on a temporary host with stubbed system commands. They had no tests.
+- The guides are compared with the code and with each other.
+
 ## [2.0.3] - 2026-09-07
 
 ### Fixed
