@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+type: software
+message: "If you use proxmox-lxc-autoscale in research, benchmarks, or production documentation, please cite it as below."
+title: "proxmox-lxc-autoscale"
+abstract: "Automatically scale LXC containers resources on Proxmox hosts"
+authors:
+  - family-names: "Salmi"
+    given-names: "Fabrizio"
+    alias: "fabriziosalmi"
+repository-code: "https://github.com/fabriziosalmi/proxmox-lxc-autoscale"
+url: "https://github.com/fabriziosalmi/proxmox-lxc-autoscale"
+license: "MIT"
+version: "2.0.6"
+date-released: "2026-12-01"
+keywords:
+  - autoscaler
+  - autoscaling
+  - autoscaling-groups
+  - containers
+  - lxc
+  - lxc-containers
+  - proxmox
+  - proxmox-infrastructure
+  - proxmox-tools
+  - scalability
+  - python
+  - virtualization
+  - infrastructure
+  - self-hosted
+  - open-source
